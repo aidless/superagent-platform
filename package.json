@@ -23,7 +23,7 @@
   "license": "MIT",
   "dependencies": {
     "better-sqlite3": "^11.3.0",
-    "fastify": "^4.28.1",
+    "fastify": "^5.12.6",
     "pino": "^9.4.0",
     "zod": "^3.23.8"
   },
