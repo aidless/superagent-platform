@@ -25,7 +25,7 @@
     "better-sqlite3": "^11.3.0",
     "fastify": "^4.28.1",
     "pino": "^9.4.0",
-    "zod": "^3.23.8"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.11",
