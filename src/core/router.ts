@@ -157,12 +157,13 @@ export class Router {
     // 机制一：token_budget 显式化截断
     const budget = this.policy.tokenBudget;
     let toProcess: Trigger[];
+    // 本轮未消费的 Trigger（被 tokenBudget 截断的剩余），必须留到下一轮
+    let leftover: Trigger[] = [];
     if (budget === Infinity || thread.pending.length <= budget) {
       toProcess = [...thread.pending];
     } else {
       toProcess = thread.pending.slice(0, budget);
-      // 剩余留到下一轮
-      thread.pending = thread.pending.slice(budget);
+      leftover = thread.pending.slice(budget);
     }
 
     // 取 strongest（gate.strength 比较 + trigger.at 时间较新者）
@@ -178,7 +179,7 @@ export class Router {
 
     // 全部不可准入 → ignore（清空 pending，避免每泵周期重扫）
     if (!toProcess.some((t) => t.gate.admissible)) {
-      thread.pending = thread.pending.filter((t) => !toProcess.includes(t));
+      thread.pending = leftover;
       this.recordDecision(thread, toProcess, 'ignore', 'all inadmissible');
       return null;
     }
@@ -202,8 +203,8 @@ export class Router {
     thread.evaluating = evalObj;
     thread.status = 'evaluating';
 
-    // 清空 pending（已合并进 Eval）
-    thread.pending = [];
+    // 清空已消费的 pending；budget 截断的剩余留在 pending 等下一轮（不静默丢弃）
+    thread.pending = leftover;
 
     this.evals.set(evalId.value, evalObj);
     this.stats.totalEvals++;
