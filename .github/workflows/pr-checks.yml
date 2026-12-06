@@ -22,7 +22,11 @@ jobs:
 
       # 语法错就是红。旧模板在这一步把失败吞掉（shell 或运算真值），等于语法检查从不生效。
       - name: Syntax check (compileall, blocking)
-        run: python -m compileall -q .
+        run: |
+          # CI 检出里没有 .gitignore 掉的文件；node_modules 由 npm install 生成，
+          # 里面可能有 vendored Python 2 脚本（study-buddy 的 node-pty/winpty/ship.py）。
+          # 语法检查只针对本仓自己的源码，不针对第三方依赖。
+          python -m compileall -q -x '(^|/)(node_modules|\.venv|venv|__pycache__|dist|build|target|site-packages)(/|$)' .
 
       # 依赖装不上只告警（环境问题，不是仓库缺陷），但测试本身不许跳过。
       - name: Install pytest and project requirements
