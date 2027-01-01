@@ -192,4 +192,4 @@ make eval                            # 一键复跑，退出码必须为 0
 
 即"批处理合并"这一族断言失效，而不是笼统的"通过率 95%"。定位顺序：先看 axis 桶 → 再按 `source` 打开对应源码行 → 用该题 `verify` 单独复跑。
 
-> 范围声明：本次只新增 `eval/`、根级 `Makefile` 与本 README 小节，未改源码与既有测试。顺带记录一处**只报告不改**的实现缺陷：`src/core/router.ts:158-206` 的 `tokenBudget` 截断路径注释写「剩余留到下一轮」，但第 206 行无条件 `thread.pending = []` 会把截断余下（12→5 时是 7 个）Trigger 直接丢弃，`pending` 实测为 0。
+> 范围声明：本次只新增 `eval/`、根级 `Makefile` 与本 README 小节，未改源码与既有测试。本次审计顺带修复一处此前**只报告未修**的实现缺陷：`src/core/router.ts` 的 `tokenBudget` 截断路径注释写「剩余留到下一轮」，但原第 206 行无条件 `thread.pending = []` 会把截断余下（12→5 时是 7 个）Trigger 直接丢弃（修复前 `pending` 实测 0）。现已改为 `thread.pending = leftover`，并新增 `tests/router.test.ts` 用例断言截断后 `pending = 7`（RED→GREEN，vitest 15/15）。
