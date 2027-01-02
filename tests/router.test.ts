@@ -12,7 +12,16 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { Router } from '../src/core/router.js';
 import { defaultPolicy } from '../src/config/config.js';
-import { type Policy, type Trigger } from '../src/core/types.js';
+import { TriggerSchema, type Policy, type Trigger } from '../src/core/types.js';
+
+describe('TriggerSchema', () => {
+  it('accepts omitted and null payloads while requiring trigger metadata', () => {
+    const input = { sourceId: 'test', threadKey: 'thread', description: 'demo' };
+    expect(TriggerSchema.parse(input)).toEqual({ ...input, strength: 'medium' });
+    expect(TriggerSchema.parse({ ...input, payload: null }).payload).toBeNull();
+    expect(TriggerSchema.safeParse({ ...input, sourceId: null }).success).toBe(false);
+  });
+});
 
 function mkTrigger(threadKey: string, strength: 'low'|'medium'|'high'|'critical' = 'medium', at = Date.now(), desc = 't'): Trigger {
   return {

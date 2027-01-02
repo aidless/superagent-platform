@@ -20,7 +20,7 @@ Stepwise and agentic flag the stuck trajectory from step 9, the same index; froz
 
 `silent-stuck` differs from `stuck` in the output signature at 3 positions and still receives the same verdict on all 3 forms.
 
-Passing the 15 unit tests (2 files: router 7, watchdog 8, 0 failed) is a regression check, not a reliability result.
+Passing the 16 unit tests (2 files: router 8, watchdog 8, 0 failed) is a regression check, not a reliability result.
 
 A separate 20-case regression harness passes 20 of 20 under `make check`.
 
@@ -105,7 +105,7 @@ GitHub Actions `ci.yml` pins Node 24.
   "planted_hits": 7,
   "planted_misses": 2,
   "policy_version": "1.0.0",
-  "router_tests": 7,
+  "router_tests": 8,
   "signature_positions_differing": 3,
   "slow_false_positives_without_freeze_window": 3,
   "stuck_agentic_from_step": 9,
@@ -113,7 +113,7 @@ GitHub Actions `ci.yml` pins Node 24.
   "stuck_stepwise_from_step": 9,
   "stuck_stepwise_frozen_steps": 2,
   "unit_test_files": 2,
-  "unit_tests": 15,
+  "unit_tests": 16,
   "unit_tests_failed": 0,
   "watchdog_tests": 8
 }

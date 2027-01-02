@@ -254,7 +254,8 @@ export interface Policy {
 export const TriggerSchema = z.object({
   sourceId: z.string(),
   threadKey: z.string(),
-  payload: z.unknown(),
+  // Zod 3 accepted omitted payloads. Keep that API contract under Zod 4.
+  payload: z.unknown().optional(),
   strength: GateStrength.default('medium'),
   description: z.string(),
 });
