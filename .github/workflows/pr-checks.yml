@@ -33,18 +33,12 @@ jobs:
           # 语法检查只针对本仓自己的源码，不针对第三方依赖。
           python -m compileall -q -x '(^|/)(node_modules|\.venv|venv|__pycache__|dist|build|target|site-packages)(/|$)' .
 
-      # 依赖装不上只告警（环境问题，不是仓库缺陷），但测试本身不许跳过。
-      - name: Install pytest and project requirements
-        run: |
-          python -m pip install -q --upgrade pip pytest
-          if [ -f requirements.txt ]; then
-            python -m pip install -q -r requirements.txt || echo "WARN: requirements install failed (environment, not repo correctness)"
-          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24"
 
-      # 绿必须意味着至少一条断言真的跑过；收集数为 0 时 pytest 自身会 rc=5 判红。
-      # PYTHONPATH 带上仓库根与 src/：src 布局的仓库不装包也能 import 自己的模块（实测
-      # 只这一项就让 privateuse1-lab / gpgpu-kernel-lab / agent_compose 从红转绿）。
-      - name: Tests (must collect at least one)
-        env:
-          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/src
-        run: python -m pytest -q --maxfail=1
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Offline check
+        run: make check
