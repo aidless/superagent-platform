@@ -12,7 +12,16 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { Router } from '../src/core/router.js';
 import { defaultPolicy } from '../src/config/config.js';
-import { type Policy, type Trigger } from '../src/core/types.js';
+import { TriggerSchema, type Policy, type Trigger } from '../src/core/types.js';
+
+describe('TriggerSchema', () => {
+  it('accepts omitted and null payloads while requiring trigger metadata', () => {
+    const input = { sourceId: 'test', threadKey: 'thread', description: 'demo' };
+    expect(TriggerSchema.parse(input)).toEqual({ ...input, strength: 'medium' });
+    expect(TriggerSchema.parse({ ...input, payload: null }).payload).toBeNull();
+    expect(TriggerSchema.safeParse({ ...input, sourceId: null }).success).toBe(false);
+  });
+});
 
 function mkTrigger(threadKey: string, strength: 'low'|'medium'|'high'|'critical' = 'medium', at = Date.now(), desc = 't'): Trigger {
   return {
@@ -78,6 +87,22 @@ describe('Router', () => {
     expect(ev).toBeDefined();
     // token_budget 截断：只取最多 5 个 Trigger
     expect(ev!.triggerIds.length).toBeLessThanOrEqual(5);
+  });
+
+  it('token_budget 截断后剩余 Trigger 留在 pending（不静默丢弃）', () => {
+    const threadKey = 't3c';
+    policy = { ...policy, tokenBudget: 5 };
+    router.setPolicy(policy);
+    for (let i = 0; i < 12; i++) {
+      router.submitTrigger(mkTrigger(threadKey, 'medium', 1000 + i, `t${i}`));
+    }
+
+    const started = router.evaluateDue();
+    const ev = started.find((e) => e.threadKey.value === threadKey);
+    expect(ev).toBeDefined();
+    expect(ev!.triggerIds).toHaveLength(5);
+    // 12-5=7 个本轮没处理的 Trigger 必须留在 pending，下一轮继续
+    expect(router.getThread(threadKey)!.pending).toHaveLength(7);
   });
 
   it('抢占：PRIORITY 按 max((priority, arrival)) 驱逐最低', () => {
