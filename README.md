@@ -20,7 +20,7 @@ Stepwise and agentic flag the stuck trajectory from step 9, the same index; froz
 
 `silent-stuck` differs from `stuck` in the output signature at 3 positions and still receives the same verdict on all 3 forms.
 
-Passing the 14 unit tests (2 files: router 6, watchdog 8, 0 failed) is a regression check, not a reliability result.
+Passing the 15 unit tests (2 files: router 7, watchdog 8, 0 failed) is a regression check, not a reliability result.
 
 A separate 20-case regression harness passes 20 of 20 under `make check`.
 
@@ -56,7 +56,7 @@ GitHub About is outside git. The in-repo description, which is the proposed GitH
 
 There is no npm publish script and no Python packaging metadata. This repository does not publish a package.
 
-GitHub Actions `ci.yml` pins Node 20.
+GitHub Actions `ci.yml` pins Node 24.
 
 | Method | Path | Role |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ GitHub Actions `ci.yml` pins Node 20.
 <!-- claims:start -->
 ```json
 {
-  "ci_node": 20,
+  "ci_node": 24,
   "control_cells": 6,
   "control_false_positives": 3,
   "control_true_negatives": 3,
@@ -105,7 +105,7 @@ GitHub Actions `ci.yml` pins Node 20.
   "planted_hits": 7,
   "planted_misses": 2,
   "policy_version": "1.0.0",
-  "router_tests": 6,
+  "router_tests": 7,
   "signature_positions_differing": 3,
   "slow_false_positives_without_freeze_window": 3,
   "stuck_agentic_from_step": 9,
@@ -113,7 +113,7 @@ GitHub Actions `ci.yml` pins Node 20.
   "stuck_stepwise_from_step": 9,
   "stuck_stepwise_frozen_steps": 2,
   "unit_test_files": 2,
-  "unit_tests": 14,
+  "unit_tests": 15,
   "unit_tests_failed": 0,
   "watchdog_tests": 8
 }

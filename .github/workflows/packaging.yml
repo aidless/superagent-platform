@@ -5,16 +5,32 @@ on:
   pull_request:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  no-python-distribution:
+  build:
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - name: Confirm this repo does not build a Python distribution
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11"
+      - name: Build distributions
         run: |
           set -euo pipefail
-          if [ -f pyproject.toml ] || [ -f setup.py ] || [ -f setup.cfg ]; then
-            echo "Python packaging metadata is present. This workflow does not publish it."
-            exit 1
+          python -m pip install --quiet build
+          if ls pyproject.toml setup.py setup.cfg >/dev/null 2>&1; then
+            python -m build --sdist --wheel --outdir dist/
+          else
+            echo "no python packaging metadata; skipping"
           fi
-          echo "No sdist or wheel. This repository does not publish a package."
+      - name: Upload dist artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: dist
+          path: dist/

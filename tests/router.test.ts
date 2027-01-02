@@ -80,6 +80,22 @@ describe('Router', () => {
     expect(ev!.triggerIds.length).toBeLessThanOrEqual(5);
   });
 
+  it('token_budget 截断后剩余 Trigger 留在 pending（不静默丢弃）', () => {
+    const threadKey = 't3c';
+    policy = { ...policy, tokenBudget: 5 };
+    router.setPolicy(policy);
+    for (let i = 0; i < 12; i++) {
+      router.submitTrigger(mkTrigger(threadKey, 'medium', 1000 + i, `t${i}`));
+    }
+
+    const started = router.evaluateDue();
+    const ev = started.find((e) => e.threadKey.value === threadKey);
+    expect(ev).toBeDefined();
+    expect(ev!.triggerIds).toHaveLength(5);
+    // 12-5=7 个本轮没处理的 Trigger 必须留在 pending，下一轮继续
+    expect(router.getThread(threadKey)!.pending).toHaveLength(7);
+  });
+
   it('抢占：PRIORITY 按 max((priority, arrival)) 驱逐最低', () => {
     const threadKey = 't4';
     router.submitTrigger(mkTrigger(threadKey, 'low', 1000, 'a'));

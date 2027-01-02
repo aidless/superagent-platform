@@ -20,7 +20,7 @@ There is no live model, no API key, no production trace, and no production basel
 
 Prefix caching is not implemented anywhere under `src/`.
 
-`Router.start` slices a batch down to the token budget and then assigns an empty pending list. The tail is discarded, not deferred to a later evaluation. The comment in that function says so. The unit test checks the kept batch length and does not check that the tail survives.
+`Router.start` retains the unconsumed tail for the next evaluation. The router regression test checks that every trigger beyond the processing budget stays pending.
 
 Preemption and requeue are covered by unit tests. Those tests are not a capacity result or a latency result.
 
